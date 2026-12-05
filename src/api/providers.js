@@ -230,20 +230,21 @@ export function getPrioritizedProviders(preferredId) {
   const list = getProviders().filter(p => p.catalogMode !== 'native');
   if (list.length === 0) return [];
 
+  // En esta TV los providers directos del relay fallan seguido (Videasy,
+  // VAPlayer, VixSrc). El provider embed incluido (VidFast) va primero
+  // siempre, aunque haya otro guardado como preferido, para que la
+  // reproduccion no se quede en "connecting" con un directo roto.
+  const builtin = list.filter(p => BUILTIN_EMBED_PROVIDERS.some(b => b.id === p.id));
+  const others = list.filter(p => !builtin.some(b => b.id === p.id));
+
   if (preferredId) {
-    const preferred = list.find(p => p.id === preferredId);
+    const preferred = others.find(p => p.id === preferredId);
     if (preferred) {
-      const rest = list.filter(p => p.id !== preferredId);
-      const directRest = rest.filter(p => p.type === 'direct');
-      const embedRest = rest.filter(p => p.type !== 'direct');
-      return [preferred, ...directRest, ...embedRest];
+      const rest = others.filter(p => p.id !== preferredId);
+      return [...builtin, preferred, ...rest];
     }
   }
-
-  // Direct HLS providers first, then Embed providers
-  const directs = list.filter(p => p.type === 'direct');
-  const embeds = list.filter(p => p.type !== 'direct');
-  return [...directs, ...embeds];
+  return [...builtin, ...others];
 }
 
 /**
