@@ -33,6 +33,20 @@ const RELAY_BASE = 'http://127.0.0.1:47993';
 // this index ever needs to move.
 export const DEFAULT_PACK_INDEX_URL = 'https://tflix-providers.zyrex.workers.dev/index.json';
 
+// Provider iframe incluido para la TV de planta. Probado el 5-dic-2026:
+// reprodujo contenido real en Chrome (duracion 2:19:08, avance a 00:03).
+// No envia X-Frame-Options ni CSP, por lo que se puede embeber.
+export const BUILTIN_EMBED_PROVIDERS = [
+  {
+    id: 'vidfast',
+    name: 'VidFast',
+    description: 'Peliculas y series por TMDB (embed). Probado.',
+    type: 'embed',
+    movieUrl: 'https://vidfast.pro/movie/{id}',
+    tvUrl: 'https://vidfast.pro/tv/{id}/{season}/{episode}'
+  }
+];
+
 let relayProviders = [];
 let relayPacks = []; // every installed pack, side by side — see hlsRelay.js's per-pack subdirectories
 
@@ -174,7 +188,12 @@ export async function fetchProvidersFromUrl(url) {
  */
 export function getProviders() {
   const embeds = storage.getCustomProviders().filter(p => p.type !== 'direct');
-  return [...relayProviders, ...embeds];
+  const seen = new Set();
+  return [...relayProviders, ...BUILTIN_EMBED_PROVIDERS, ...embeds].filter(p => {
+    if (!p || seen.has(p.id)) return false;
+    seen.add(p.id);
+    return true;
+  });
 }
 
 /**

@@ -93,7 +93,7 @@ export const storage = {
   },
 
   getDefaultProvider() {
-    return localStorage.getItem(STORAGE_KEYS.DEFAULT_PROVIDER) || '';
+    return localStorage.getItem(STORAGE_KEYS.DEFAULT_PROVIDER) || 'vidfast';
   },
 
   setDefaultProvider(providerId) {
