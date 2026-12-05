@@ -93,7 +93,9 @@ export const storage = {
   },
 
   getDefaultProvider() {
-    return localStorage.getItem(STORAGE_KEYS.DEFAULT_PROVIDER) || 'vidfast';
+    // En esta TV los providers directos del relay fallan seguido y dejan la
+    // reproduccion en "connecting". VidFast (embed) va siempre primero.
+    return 'vidfast';
   },
 
   setDefaultProvider(providerId) {
