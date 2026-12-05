@@ -4,8 +4,8 @@
   "version": "2.0.6",
   "description": "TFlix is a 10-foot streaming web app for Samsung Smart TVs running TizenBrew, featuring TMDB discovery and multi-embed streaming.",
   "packageType": "app",
-  "appPath": "dist/index.html?v=2",
-  "main": "dist/index.html?v=2",
+  "appPath": "dist/index2.html",
+  "main": "dist/index2.html",
   "serviceFile": "service/hlsRelay.js",
   "type": "module",
   "scripts": {
